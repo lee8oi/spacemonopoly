@@ -1,11 +1,15 @@
 // ============================================================================
-// SPACE MONOPOLY PORT — DIALOG CORE MODULE (dialogs-core.ts) — rev 5
+// SPACE MONOPOLY PORT — DIALOG CORE MODULE (dialogs-core.ts) — rev 6
 // Structural split of dialogs.ts rev 8 (Session 27): this module holds
 // dialog CSS injection, shared DOM helpers, the modal wrapper + queue,
 // and the generic boxes. History/rationale: ARCHIVE.md (Sections 0–5;
 // former DIALOGS-NOTES §13.2 absorbed) / RENDERER-ARCHIVE.md (renderer
 // deep history). Former notes files dissolved Session 28.
 //
+// rev 6 (Session 34): Lee ruling — event tables STRETCH to dialog width
+// (width:100%, margin auto) so the split table matches the merger
+// table's fill; all cells CENTER (supersedes rev 4's left-read Player
+// column — with full-width tables a lone left cell looks stranded).
 // rev 5 (Session 34): Lee's 1.0.4 findings — center dialog chrome:
 // (1) .sm-actions truly gets justify-content:center (rev 4's comment
 // claimed it but the declaration was missing from the shipped rule);
@@ -125,8 +129,11 @@ tr.sm-newentry { background: #2e2e52; font-weight: 700; }
    buttons in wide rows). Event-table centering: numeric/share columns
    center; the Player name column keeps a left read. */
 .sm-modal .sm-actsame button { flex: 1 1 0; min-width: 96px; }
-.sm-modal .sm-events table td:not(:first-child),
-.sm-modal .sm-events table th:not(:first-child) { text-align: center; }
+/* Rev 6 (Lee ruling): event tables stretch to the full dialog width and
+   center every cell. Supersedes rev 4's scoped cell-centering + the
+   left-read Player name column. */
+.sm-modal .sm-events table { width: 100%; margin: 8px auto; }
+.sm-modal .sm-events td, .sm-modal .sm-events th { text-align: center; }
 /* Rev 4 (Lee visual pass): founding dialog body — orig centers every
    label (ComForm.cpp Left=180-Width/2); banner flex centers too. */
 .sm-centercol { text-align: center; }
