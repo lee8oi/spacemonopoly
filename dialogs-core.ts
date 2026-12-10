@@ -1,11 +1,16 @@
 // ============================================================================
-// SPACE MONOPOLY PORT — DIALOG CORE MODULE (dialogs-core.ts) — rev 6
+// SPACE MONOPOLY PORT — DIALOG CORE MODULE (dialogs-core.ts) — rev 7
 // Structural split of dialogs.ts rev 8 (Session 27): this module holds
 // dialog CSS injection, shared DOM helpers, the modal wrapper + queue,
 // and the generic boxes. History/rationale: ARCHIVE.md (Sections 0–5;
 // former DIALOGS-NOTES §13.2 absorbed) / RENDERER-ARCHIVE.md (renderer
 // deep history). Former notes files dissolved Session 28.
 //
+// rev 7 (Session 34): roster-redesign CSS — new .sm-rowglyph
+// (compact ↑/↓/− row buttons), .sm-addrowwrap (centered Add), and
+// .sm-modewrap (centered mode block) for the new-game dialog; DEAD
+// pane rules removed (sm-players-pane family — superseded by the
+// rev-11 dialogs-game redesign).
 // rev 6 (Session 34): Lee ruling — event tables STRETCH to dialog width
 // (width:100%, margin auto) so the split table matches the merger
 // table's fill; all cells CENTER (supersedes rev 4's left-read Player
@@ -94,12 +99,11 @@ const DIALOG_CSS = `
   border-color: #5a5a85; font-weight: 600; }
 .sm-tabs button:focus { outline: none; }
 tr.sm-newentry { background: #2e2e52; font-weight: 700; }
-/* Rev 2: players pane + reorder buttons (orig Players.cpp right column). */
-.sm-players-pane { display: flex; gap: 10px; align-items: stretch; }
-.sm-pane-left { flex: 1 1 auto; min-width: 0; }
-.sm-pane-right { display: flex; flex-direction: column; justify-content: flex-start;
-  flex: 0 0 auto; }
-.sm-btn-group { display: flex; flex-direction: column; gap: 6px; }
+/* Rev 2: players pane + reorder buttons (orig Players.cpp right column).
+   REV 11 RETIREMENT: sm-players-pane/sm-pane-left/sm-pane-right/
+   sm-btn-group unused since the rev-11 roster redesign (per-row ↑↓−
+   glyphs replaced the side button column) — rules removed, class names
+   reserved. */
 .sm-playerrow { border-radius: 4px; }
 .sm-playerrow-selected { background: #2e2e52; }
 /* Rev 8: preferences group sections (§12.4 Batch E). */
@@ -138,6 +142,12 @@ tr.sm-newentry { background: #2e2e52; font-weight: 700; }
    label (ComForm.cpp Left=180-Width/2); banner flex centers too. */
 .sm-centercol { text-align: center; }
 .sm-centercol .sm-splitbanner { justify-content: center; }
+/* Rev 7 (Session 34 roster redesign): per-row glyph buttons + centered
+   Add + centered mode block for the new-game dialog. */
+.sm-rowglyph { padding: 4px 10px; flex: 0 0 auto; }
+.sm-addrowwrap { display: flex; justify-content: center; margin-top: 8px; }
+.sm-modewrap { text-align: center; margin-top: 8px; }
+.sm-modewrap .sm-row { justify-content: center; }
 `;
 
 export function injectDialogStyles(): void {

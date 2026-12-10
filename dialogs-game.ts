@@ -1,5 +1,5 @@
 // ============================================================================
-// SPACE MONOPOLY PORT — GAME DIALOGS MODULE (dialogs-game.ts) — rev 10
+// SPACE MONOPOLY PORT — GAME DIALOGS MODULE (dialogs-game.ts) — rev 11
 // Role: new-game dialog (orig TPlayInfo/Players.cpp), trade dialog (orig
 // ComInfoForm), player-details dialog (orig ListBox1DblClick). One of four
 // modules split from dialogs.ts rev 8 (Session 27, spine §15.4); re-exported
@@ -10,6 +10,15 @@
 // functions is retained where it documents LIVE contracts (fidelity tags,
 // quirks, gating invariants); per-batch narrative is archive-owned.
 //
+// rev 11 (Session 34): NEW-GAME ROSTER REDESIGN (Lee-approved): per-row
+// ↑/↓/− glyph buttons replace the side Move Up/Move Down column — every
+// roster row is self-contained; boundary rows disable their outward
+// glyph (visible vs orig's silent no-op). "Add" moved to a centered
+// row below the list; mode radios centered (.sm-modewrap). Selection
+// is now focus-feedback only (highlight follows input focus; the
+// click-walk / selection-follows-move contracts superseded — see
+// DEVIATION entries in the newGameDialog contracts block). Screen
+// reader/order semantics unchanged: Go! collects input order.
 // rev 9 (Session 33): ALIGNMENT SURVEY BATCH — inline styles replaced
 // by named classes from dialogs-core rev 3 (zero intended visual
 // change): trade box 380px → .sm-tradebox; header band + flippers +
@@ -85,18 +94,24 @@ export function newGameDialog(
   // FIDELITY:[players.dfm-caption] — orig TPlayInfo form caption.
   box.appendChild(el('h3', undefined, 'Player Information'));
 
-  // LIVE CONTRACTS — Move Up / Move Down reordering, orig Players.cpp:
-  //   FIDELITY:[players.cpp-updatebuts] — move pair enabled iff a row is
-  //     selected; boundary clicks silently no-op (handler guards).
-  //   FIDELITY:[players.cpp-reselect] — selection follows the moved row
-  //     (orig ItemIndex = pos ∓ 1), permitting click-walking.
-  //   FIX:[players.cpp-strcpy] — orig BitBtn5Click (Move Up) swapped names
-  //     through strcpy into char buffer[25] (overflow pattern). The port
-  //     splices live DOM node references instead. Orig BitBtn6Click (Move
-  //     Down) already used a safe AnsiString swap — replicated.
-  //   DEVIATION:[selection-model] — rows are inline editable inputs (not
-  //     the orig listbox + Name field); selection is a row highlight
-  //     driven by row click / input focus.
+  // LIVE CONTRACTS — roster rows, orig Players.cpp (rev 11 redesign,
+  // Lee-approved Session 34; supersedes the rev-10 selection/move-pair
+  // grammar):
+  //   DEVIATION:[roster-buttons] — every row is self-contained: name
+  //     input + reorder glyphs ([↑] [↓]) + remove ([−]).
+  //     Completes the deviation family the per-row − started
+  //     (orig: side column of Move Up/Move Down/Remove/Add buttons);
+  //     the orig FIDELITY:[players.cpp-updatebuts/reselect] selection
+  //     contracts are SUPERSEDED (no selection-driven reordering).
+  //   DEVIATION:[boundary-disable] — first row's ↑ and last row's
+  //     ↓ render DISABLED (visible boundary, vs orig silent no-op).
+  //   FIX:[players.cpp-strcpy] — orig BitBtn5Click (Move Up) swapped
+  //     names through strcpy into char buffer[25] (overflow pattern).
+  //     The port splices live DOM node references instead.
+  //   DEVIATION:[selection-model] — rows are inline editable inputs
+  //     (not the orig listbox + Name field); the row highlight is
+  //     FOCUS FEEDBACK ONLY (input focus drives it; click-walking and
+  //     selection-follows-move are gone).
   //   FIDELITY:[players.cpp-maxlength] — name inputs clamp at 15 chars
   //     (orig Edit1 MaxLength; BitBtn1Click comment "15 chars + NULL").
   //   FIDELITY:[players.cpp-updatebuts-go] — Go! disabled iff the list is
@@ -107,59 +122,56 @@ export function newGameDialog(
   //   DEVIATION:[prefill-single] — prefills ONE "Player 1" row; orig
   //     starts empty (Go! disabled on entry). Lee-approved quick-start.
   const nameInputs: HTMLInputElement[] = [];
-  let selectedIndex = -1;
+  let focusIndex = -1;
 
-  // Rows live in rowsWrap (inside the left pane). All index math goes
-  // through these live queries — never a cached index baked in at build
-  // time, or moves/adds/removes would desync from the DOM.
+  // Rows live in rowsWrap. All index math goes through live queries —
+  // never a cached index baked in at build time, or adds/removes would
+  // desync from the DOM.
   const getRows = (): HTMLElement[] =>
     Array.from(rowsWrap.children) as HTMLElement[];
 
-  const updateButs = (): void => { // orig UpdateButs()
-    moveUpBtn.disabled = selectedIndex < 0;
-    moveDownBtn.disabled = selectedIndex < 0;
-    go.disabled = nameInputs.length === 0; // orig: BitBtn3 branch
-  };
-
-  const setSelected = (idx: number): void => {
+  // Focus-feedback highlight: show WHICH input is being edited. No
+  // selection state machine rides on it (rev 11).
+  const setFocus = (idx: number): void => {
     const rows = getRows();
     for (let i = 0; i < rows.length; i++) {
-      rows[i].classList.remove('sm-playerrow-selected');
+      rows[i].classList.toggle('sm-playerrow-selected', i === idx);
     }
-    selectedIndex = idx;
-    if (idx >= 0 && idx < rows.length) {
-      rows[idx].classList.add('sm-playerrow-selected');
-    }
-    updateButs();
-  };
-
-  const selectRowNode = (row: HTMLElement): void => {
-    setSelected(getRows().indexOf(row));
+    focusIndex = idx;
   };
 
   // Swap by node reference — detach, splice, reinsert. No string copy
   // anywhere; input values/focus ride along on the live nodes.
-  const moveSelected = (delta: number): void => {
+  // Re-syncs the boundary-disabled state on every mutate.
+  const moveRow = (row: HTMLElement, delta: number): void => {
     const rows = getRows();
-    const pos = selectedIndex;
+    const pos = rows.indexOf(row);
     const next = pos + delta;
-    if (pos < 0 || next < 0 || next >= rows.length) return; // orig no-op guard
-    const [row] = rows.splice(pos, 1);
+    if (pos < 0 || next < 0 || next >= rows.length) return; // boundary
+    rows.splice(pos, 1);
     rows.splice(next, 0, row);
     rowsWrap.replaceChildren(...rows);
     // Keep nameInputs in step with the DOM so Go! collects the
     // displayed order.
     const [inp] = nameInputs.splice(pos, 1);
     nameInputs.splice(next, 0, inp);
-    setSelected(next); // orig: ItemIndex = pos ∓ 1
+    syncBoundaries();
   };
 
-  // Two-pane layout: rows on the left, reorder buttons on the right
-  // (orig Players.dfm button column).
-  const listWrap = el('div', 'sm-players-pane');
-  const leftPane = el('div', 'sm-pane-left');
+  // Flat single-column roster (rev 11; the rev-10 two-pane
+  // sm-players-pane layout is retired with the side button column).
   const rowsWrap = el('div');
-  leftPane.appendChild(rowsWrap);
+  let rowGlyphs: Array<{ up: HTMLButtonElement; down: HTMLButtonElement }> = [];
+
+  // First row's ↑ / last row's ↓ gray out; re-derived on every
+  // DOM mutation (moves, adds, removes) so state can never go stale.
+  const syncBoundaries = (): void => {
+    const n = rowGlyphs.length;
+    for (let i = 0; i < n; i++) {
+      rowGlyphs[i].up.disabled = i === 0;
+      rowGlyphs[i].down.disabled = i === n - 1;
+    }
+  };
 
   const addName = (value: string): void => {
     const row = el('div', 'sm-row sm-playerrow');
@@ -168,63 +180,54 @@ export function newGameDialog(
     inp.value = value;
     inp.maxLength = 15; // FIDELITY:[players.cpp-maxlength] — orig Edit1
     nameInputs.push(inp);
-    // mousedown so selection registers before the input grabs focus;
-    // focus covers keyboard entry into a row.
-    row.addEventListener('mousedown', () => selectRowNode(row));
-    inp.addEventListener('focus', () => selectRowNode(row));
+    inp.addEventListener('focus', () => setFocus(getRows().indexOf(row)));
     row.appendChild(inp);
-    const del = el('button', undefined, '\u2212');
+    const mkGlyph = (label: string, delta: number): HTMLButtonElement => {
+      const g = el('button', 'sm-rowglyph', label);
+      g.addEventListener('click', () => moveRow(row, delta));
+      return g;
+    };
+    const up = mkGlyph('\u2191', -1);
+    const down = mkGlyph('\u2193', 1);
+    const del = el('button', 'sm-rowglyph', '\u2212');
     del.addEventListener('click', () => {
-      // Orig BitBtn2Click deletes unconditionally — the list may empty.
-      const rows = getRows();
-      const idx = rows.indexOf(row); // dynamic index — survives reorders
+      // Orig BitBtn2Click removes unconditionally — the list may empty.
       nameInputs.splice(nameInputs.indexOf(inp), 1);
+      rowGlyphs.splice(getRows().indexOf(row), 1);
+      if (getRows().indexOf(row) === focusIndex) setFocus(-1); else
+      syncBoundaries();
       row.remove();
-      if (selectedIndex === idx) {
-        // VCL ListBox clears the selection when the selected item is
-        // deleted → UpdateButs disables the move pair. Faithful.
-        setSelected(-1);
-      } else if (selectedIndex > idx) {
-        setSelected(selectedIndex - 1); // same row stays selected
-      } else {
-        setSelected(selectedIndex); // re-sync highlight against new DOM
-      }
+      go.disabled = nameInputs.length === 0; // orig UpdateButs()
     });
+    row.appendChild(up);
+    row.appendChild(down);
     row.appendChild(del);
     rowsWrap.appendChild(row);
-    // Newly added row is not selected (orig Add does not select it).
+    rowGlyphs.push({ up, down });
+    syncBoundaries();
+    // Newly added row is not focused (orig Add does not select it).
   };
 
   addName('Player 1'); // DEVIATION:[prefill-single]
 
-  const rightPane = el('div', 'sm-pane-right');
-  const btnGroup = el('div', 'sm-btn-group');
-  const moveUpBtn = el('button', undefined, 'Move Up');    // orig BitBtn5
-  const moveDownBtn = el('button', undefined, 'Move Down'); // orig BitBtn6
-  moveUpBtn.disabled = true;   // orig .dfm: Enabled = false initially
-  moveDownBtn.disabled = true;
-  moveUpBtn.addEventListener('click', () => moveSelected(-1));
-  moveDownBtn.addEventListener('click', () => moveSelected(1));
-  btnGroup.appendChild(moveUpBtn);
-  btnGroup.appendChild(moveDownBtn);
-  rightPane.appendChild(btnGroup);
+  box.appendChild(rowsWrap);
 
-  listWrap.appendChild(leftPane);
-  listWrap.appendChild(rightPane);
-  box.appendChild(listWrap);
-
-  const addBtn = el('button', undefined, '+ Add player');
+  // Roster grow-control, centered below the list (rev 11; supersedes
+  // the rev-10 dangling left-aligned button + the orig side-column Add).
+  const addBtn = el('button', 'sm-addrow', '+ Add player');
   addBtn.addEventListener('click', () => {
     if (nameInputs.length < MAX_PLAYERS) {
       addName(`Player ${nameInputs.length + 1}`);
-      updateButs(); // orig BitBtn1Click calls UpdateButs() post-add
     }
   });
-  box.appendChild(addBtn);
+  const addRow = el('div', 'sm-addrowwrap');
+  addRow.appendChild(addBtn);
+  box.appendChild(addRow);
 
   // Mode radios — orig Game Type tab. Orig has no default marked;
-  // port defaults Classic.
-  box.appendChild(el('div', undefined, 'Select a mode:'));
+  // port defaults Classic. Rev 11: centered block per the redesign.
+  const modeBlock = el('div', 'sm-modewrap');
+  modeBlock.appendChild(el('div', undefined, 'Select a mode:'));
   const modeRow = el('div', 'sm-row');
   let selectedMode: GameType = CLASSIC;
   const mkModeRadio = (label: string, value: GameType, checked: boolean): void => {
@@ -240,7 +243,8 @@ export function newGameDialog(
   };
   mkModeRadio('Classic Game', CLASSIC, true);
   mkModeRadio('Tournament', TOURNAMENT, false);
-  box.appendChild(modeRow);
+  modeBlock.appendChild(modeRow);
+  box.appendChild(modeBlock);
 
   // Grid row absent by design — ruling §12.6-4 (Options menu owns it).
 
