@@ -1,4 +1,4 @@
-# STATE.md — SPACE MONOPOLY PORT — LIVE STATE (rev 12)
+# STATE.md — SPACE MONOPOLY PORT — LIVE STATE (rev 13)
 # Sole source of live truth. Successor to the five-spine notes regime
 # (dissolved Session 28 — migration CLOSED; see ARCHIVE.md Section 0).
 # Decision rationale & full history: ARCHIVE.md (Sections 0–5, all
@@ -12,6 +12,33 @@
 # FRESH_BOOTSTRAP.md = derived pointer, regenerated each session close,
 # non-authoritative.
 #
+# rev 13 (Session 33): TODO-RESIDUALS BATCH CLOSED (queue item 1) —
+# all four residuals RESOLVED FROM LOCAL ORIG SOURCES (direct file
+# access made the "Lee-supplied materials" prerequisite obsolete):
+# (a) BUILDINGS: CONSCIOUSLY DROPPED (Lee ruling) — full-source grep
+#     finds NO buildings entity in the orig; grid values are 1=circle,
+#     2=diamond, >2=company terrain (ImageList art). The drawCellEntity
+#     3-entity set is COMPLETE. Zero code impact (branch never existed).
+# (b) PLAYER-TOKEN COLOR SOURCE (B5): CLOSED VERIFIED-FAITHFUL — orig
+#     board has NO player dimension; placed pieces become company
+#     terrain drawn company-colored. Port's company-colored cross-
+#     tokens match; no change.
+# (c) BETELGUESE SPELLING: CLOSED VERIFIED-FAITHFUL — orig
+#     Players.cpp:127 = "Betelguese" (the orig's own misspelling,
+#     handler literally BetelgueseClick). Port spelling is faithful.
+# (d) PRE-GAME MENU ENABLEMENT (§11.7): CLOSED VERIFIED-FAITHFUL —
+#     decoded the ORIG BINARY DFM (temp/SMMain.dfm.txt = TPF0 stream,
+#     NOT text; file(1) mis-sniffs it as JPEG XL due to magic-byte
+#     collision): exactly TWO Enabled props exist — EndGame1.Enabled=
+#     False (design time), all else VCL-default True. Boot state:
+#     setup menus live, End Game dead = exactly what the port's
+#     mainUpdate does. BONUS SETTLEMENTS from the same decode:
+#     Timer1.Interval = 250 (retires the "unknown interval" debt —
+#     rev 1's blind 250 was EXACTLY the orig value) and orig window
+#     caption "Space Monopoly v1.2 - 2001 David Vivash" (confirms
+#     About credit line). Renderer-board rev 2→3, COMMENT-ONLY,
+#     bundle verified BYTE-IDENTICAL post-reissue. Next per-task
+#     bump: 1.0.2 pending at commit.
 # rev 12 (Session 33): TWO TASKS CLOSED. (1) RELEASE v1.0.0 CUT AND
 # SHIPPED — first deploy.sh run: merge dev → main (ff), build gate,
 # annotated tag v1.0.0 at b570f43, push origin main --tags, scp
@@ -138,7 +165,7 @@
 | dialogs.ts | 9 | barrel — wildcard re-exports of the four modules |
 | renderer.ts | 27 | app shell; rev 27 = moneyShow repaint on display palette |
 | renderer-chrome.ts | 2 | build-time swatch fill on display palette |
-| renderer-board.ts | 2 | token fill on display palette; '#888' fallback preserved |
+| renderer-board.ts | 3 | rev 3 = comment-only (Timer1 250ms verified, buildings dropped per Lee ruling); rev 2 = token fill on display palette; '#888' fallback preserved |
 | scaffold.ts | frozen | +2 sanctioned amendments; do not touch; state hues = fidelity record |
 
 Build: green (Lee-confirmed after every issuance; Session-33 receipt
@@ -234,14 +261,6 @@ outside the regime: README.md, LICENSE (GPL-2.0).
   2.0-only notice + copyright line at top of each .ts file; batch with
   any future code pass. (dialogs-meta rev 2 reissued WITHOUT the notice
   — the batch remains open and grows no larger by waiting.)
-- **Four Todo residuals (PARKED, paste-sized)**: (a) Buildings entity —
-  drawCellEntity has no buildings branch; confirm against orig evidence,
-  then implement or consciously drop. (b) Player-token color source
-  (B5): player-blue vs company-colored; needs orig evidence. (c)
-  Betelguese spelling vs orig `&Betelguese` caption (COMPANY_DEFS was
-  pasted Session 31 — 'Betelguese' confirmed as the PORT spelling; the
-  check vs the ORIGINAL caption remains outstanding). (d) Pre-game
-  menu-enablement vs orig (§11.7); needs orig evidence.
 - **Okay-trap ruling (parked)**: first documented user trip on
   Okay-vs-Save persist asymmetry; deliberate fidelity design; dialogs-
   side patch awaiting Lee ruling.
@@ -260,17 +279,14 @@ outside the regime: README.md, LICENSE (GPL-2.0).
 
 ## QUEUE
 
-1. **Todo residuals batch** (a)–(d): all paste-sized; one session with
-   Lee-supplied orig materials. Implement/conscious-drop rulings are
-   Lee's.
-2. **Dialog content-alignment survey** (Session 31): Lee-flagged;
+1. **Dialog content-alignment survey** (Session 31): Lee-flagged;
    evidence = trade-dialog ragged rows, band flex, 70px qty fields.
-   Propose a batch. Required pastes: dialogs-game, dialogs-core (CSS-
-   bearing regions via renderer-chrome).
-3. **Responsive-design survey** (see Live Directions): scope a batch
-   proposal; natural pairing = queue item 2 (one pass, both audits);
+   Propose a batch. (Direct file access supersedes the old paste
+   requirement.)
+2. **Responsive-design survey** (see Live Directions): scope a batch
+   proposal; natural pairing = queue item 1 (one pass, both audits);
    may also absorb the About scroll-class promotion decision.
-4. **Bootstrap regeneration** — at each session close, from this file.
+3. **Bootstrap regeneration** — at each session close, from this file.
 
 ## SESSION-OPEN PROTOCOL
 
