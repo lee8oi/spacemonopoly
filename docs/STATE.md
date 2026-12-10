@@ -1,4 +1,4 @@
-# STATE.md — SPACE MONOPOLY PORT — LIVE STATE (rev 9)
+# STATE.md — SPACE MONOPOLY PORT — LIVE STATE (rev 11)
 # Sole source of live truth. Successor to the five-spine notes regime
 # (dissolved Session 28 — migration CLOSED; see ARCHIVE.md Section 0).
 # Decision rationale & full history: ARCHIVE.md (Sections 0–5, all
@@ -12,13 +12,57 @@
 # FRESH_BOOTSTRAP.md = derived pointer, regenerated each session close,
 # non-authoritative.
 #
+# rev 11 (Session 33 open, PRE-RELEASE BOOKKEEPING): RELEASE REGIME
+# ADOPTED (Lee rulings): versioned releases x.y.z. VERSION file at repo
+# root = single source of release version (starts 1.0.0). deploy.sh
+# (LOCAL-ONLY, gitignored, supersedes the stray upload.sh, which was
+# deleted) = the release ritual: refuse unless on clean, dev-fully-
+# merged main → build gate (build.sh) → tag v$(VERSION) annotated →
+# push ORIGIN MAIN --TAGS (explicit ref; dev is NEVER published —
+# broken sources stay off GitHub; local testing runs against the
+# local build) → scp bundle.js THEN index.html to the VPS (bundle
+# first so the live page never references a missing bundle mid-swap;
+# tag-at-HEAD resume is safe after a late scp failure). Git workflow:
+# develop on dev; merge dev → main when stable; deploy from main.
+# First tagged release = v1.0.0 = current Session-32 stable state,
+# to be cut at next deploy.sh run. About-dialog version line
+# (reads VERSION via esbuild --define into dialogs-meta; NO scaffold
+# touch, declare const lives in dialogs-meta itself) = QUEUED CODE
+# ITEM, dialogs-meta rev 3 candidate — lands AFTER v1.0.0, so first
+# release ships without it and the About line arrives as a later
+# patch release showing its own version. Zero .ts revs changed this
+# session-so-far; disk table below unchanged.
+# rev 10 (Session 32 close): ABOUT-DIALOG DESCRIPTION CLOSED (queue
+# item 2) — a clean single-file session; zero splice events.
+# Rule-5 full re-read of dialogs-meta.ts rev 1 CONFIRMED About lives
+# there (aboutDialog()). LEE CONTENT RULINGS recorded: compact
+# scrollable card; one-line credit to original author (David Vivash);
+# one-line port description (logic-faithful / renderer-approximates,
+# carried forward from rev 1's hint line); six-beat gameplay list
+# (hotseat 2–4 players @ £6,000; place pieces to claim squares;
+# adjacent squares join into companies whose share price rises as
+# they grow; buy/sell shares each turn; takeovers buy out the engulfed
+# company's shareholders; highest net wealth — cash + shares — wins).
+# Prose sourced from README.md "The Original Game" section (proven
+# skeleton, per the Session-31 open-item note). Scroll implemented
+# INLINE (maxHeight 240px / overflowY auto on a body wrapper) —
+# deliberately NOT a chrome CSS class, so the change stayed a
+# single-file reissue with no cross-module coupling; promotion to a
+# named CSS class PARKED as an option inside the responsive/alignment
+# CSS survey batch. Orig AboutForm was finished/trivial — the content
+# is a LEE-SANCTIONED PORT ADDITION beyond the orig card, recorded in
+# the module header (not fidelity restoration). dialogs-meta rev 1→2,
+# Lee-applied; build-green receipt; Lee-verified ("About dialog looks
+# good"); 240px accepted as-tuned, no retune requested. §1 baseline:
+# structural re-verify NOT rerun this session — dialog CONTENT only,
+# no geometry contracts touched; next structural change re-verifies.
 # rev 9 (Session 31 close): BOTH SESSION-31 DEFECTS CLOSED.
 # (1) Trade-dialog width fix CLOSED — probe-first executed (rule 1):
 # computed width 352.48px fresh-open vs 343.33px post-purchase →
 # CONFIRMED OSCILLATION (caption-length-driven shrink-to-fit), not
 # fixed-floor pinning. Patch = pinned explicit width; Lee-tuned
-# constant 380px (headroom for multi-digit share growth; supersedes the
-# measured+10 figure and the queue's old fixed-columns hypothesis).
+# constant 380px (headroom for multi-digit share growth; supersedes
+# the measured+10 figure and the queue's old fixed-columns hypothesis).
 # dialogs-game rev 6→7, Lee-applied; verified on Lee's eyes (rule 2).
 # (2) Company-color contrast fix CLOSED — display-palette architecture:
 # dialogs-core rev 2 = palette home (COMPANY_DISPLAY_COLORS, index-
@@ -47,10 +91,12 @@
 # About-dialog additions); the close-time re-read returned the rev 7
 # text, so rev 8's disk-landing is UNCONFIRMED. rev 9 supersedes
 # regardless — paste over whatever is on disk.
-# Session 31 also added repo artifacts OUTSIDE the process regime (not
-# in the disk table): README.md (GPL-2.0-only; build = ./build.sh
-# → tsc + esbuild bundle.js → open index.html) and LICENSE (verbatim
-# GPL-2.0 from gnu.org). Source-header copyright notices still OWED.
+# Repo artifacts OUTSIDE the process regime (not in the disk table):
+# README.md (GPL-2.0-only; build = ./build.sh → tsc + esbuild
+# bundle.js → open index.html) and LICENSE (verbatim GPL-2.0 from
+# gnu.org). Source-header copyright notices still OWED (note:
+# dialogs-meta rev 2 was reissued WITHOUT the owed notice — the batch
+# remains open).
 # rev 7: Session 30 close (three-way renderer split; splice lesson).
 
 ## DISK STATE (verify at session open; build green before any code work)
@@ -60,19 +106,20 @@
 | dialogs-core.ts | 2 | palette home: COMPANY_DISPLAY_COLORS + companyDisplayColor; `modal` patch FOLDED; header repointed to ARCHIVE.md |
 | dialogs-events.ts | 2 | 4 banner swatch fills on display palette |
 | dialogs-game.ts | 8 | rev 7 = 380px pinned trade-dialog width (Lee-applied); rev 8 = trade-band fill re-point + header lineage/spine repoints |
-| dialogs-meta.ts | 1 | verbatim split carry; About item presumes this home (verify at fix session) |
+| dialogs-meta.ts | 2 | About EXPANDED (Lee-ruled port ADDITION): credit line + port line + 6 gameplay beats in INLINE scrollable body (240px cap); orig AboutForm trivial — content beyond orig card |
 | dialogs.ts | 9 | barrel — wildcard re-exports of the four modules |
 | renderer.ts | 27 | app shell; rev 27 = moneyShow repaint on display palette |
 | renderer-chrome.ts | 2 | build-time swatch fill on display palette |
 | renderer-board.ts | 2 | token fill on display palette; '#888' fallback preserved |
 | scaffold.ts | frozen | +2 sanctioned amendments; do not touch; state hues = fidelity record |
 
-Build: green (Lee-confirmed after every issuance this session; final
-receipt after dialogs-events rev 2). §1 baseline structurally clean with
-intentional company-color changes (Lee-verified: "colors look better").
-Docs directory: STATE.md, ARCHIVE.md (Sections 0–5 complete),
-FRESH_BOOTSTRAP.md, SCAFFOLD-NOTES.md, RENDERER-ARCHIVE.md, + code files.
-Repo artifacts outside the regime: README.md, LICENSE (GPL-2.0).
+Build: green (Lee-confirmed after every issuance; Session-32 receipt
+after dialogs-meta rev 2; About Lee-verified "looks good"). §1 baseline
+last structurally verified Session 31 close; Session 32 touched dialog
+content only (no geometry contracts). Docs directory: STATE.md,
+ARCHIVE.md (Sections 0–5 complete), FRESH_BOOTSTRAP.md,
+SCAFFOLD-NOTES.md, RENDERER-ARCHIVE.md, + code files. Repo artifacts
+outside the regime: README.md, LICENSE (GPL-2.0).
 
 ## BINDING RULES (violations = process failure)
 
@@ -100,8 +147,8 @@ Repo artifacts outside the regime: README.md, LICENSE (GPL-2.0).
   under the rule-6 ceiling (~10K); a chunk-splice is permissible ONLY
   when the file cannot fit, and then at COMPLETE METHOD BOUNDARIES with
   explicit part-end markers and a splice dry-run note. Never make Lee
-  the assembler mid-class. (Session 31 ran entirely single-file: zero
-  splice events, zero failures.)
+  the assembler mid-class. (Sessions 31 AND 32 ran entirely single-file:
+  zero splice events, zero failures.)
 - **Renderer size regime (post-split, standing)**: each renderer
   sub-file must stay within a single-turn read AND below the ceiling.
   Current census: shell ≈ 5K, chrome ≈ 5K, board ≈ 2.5K — all healthy.
@@ -117,6 +164,9 @@ Repo artifacts outside the regime: README.md, LICENSE (GPL-2.0).
   22px indent, 18px swatches. NOTE: the 320/520 bounds analysis is now
   informed by Session-31's finding that the trade dialog oscillates
   shrink-to-fit between them (fixed by rev 7's pinned 380px width).
+  Session-32 addition to this batch's scope options: promote the About
+  dialog's inline scroll styling (240px/overflow) to a named chrome CSS
+  class.
 - **Dialog content-alignment survey (NEW, Session 31)**: Lee flagged
   possible misalignments across dialogs post-width-fix; evidence so
   far: trade-dialog caption rows ragged-wrap, band flexes name
@@ -126,44 +176,36 @@ Repo artifacts outside the regime: README.md, LICENSE (GPL-2.0).
   sels borders, three dropdown menus, mode radios, two-group prefs —
   renders identically after any dialogs/structural change, EXCEPT
   intentional color changes under an approved DEVIATION tag.
-  Last verified: Session 31 close (structural, colors intentionally new).
+  Last verified: Session 31 close (structural, colors intentionally
+  new). Session 32 = dialog content only, no structural re-verify run.
 
-## SESSION-31 EXECUTION RECORD (durable summary; splice lesson → Session 30 in ARCHIVE/RENDERER-ARCHIVE)
+## SESSION-32 EXECUTION RECORD (durable summary; prior sessions in ARCHIVE/RENDERER-ARCHIVE)
 
-- **Width fix (dialogs-game 6→7→8)**: probe-first per rule 1; two-state
-  probe proved oscillation (352.48↔343.33px), killing the min-width-floor
-  hypothesis; explicit width pinned instead. Lee self-tuned 380px after
-  landing — growth-headroom reasoning recorded (my probe sampled two
-  states of one game; multi-session share growth needs slack). All
-  consumer surfaces unchanged otherwise.
-- **Contrast fix (six files)**: census method worth keeping — a grep
-  sweep ("\.color\|COMPANY_DEFS") enumerated ALL consumers before any
-  patch composed; it caught the shell's moneyShow repaint (renderer.ts:358,
-  a site I had NOT mapped from the dialog/board reads alone) and the
-  scaffold:1023 view-model carrier (classified non-painting). Compose-
-  order discipline: dialogs-core rev 2 (the export everything depends
-  on) landed FIRST, build-green, then consumers one-per-issuance with
-  receipts between (rule 3 honored six times).
-- **Process events**: one compaction boundary hit mid-batch (dialogs-
-  events) — recovered cleanly by Lee re-pasting the file per my request
-  (rule 5 saved rev 2 from being composed against a summarized-away
-  memory of the file). STATE rev-8 lineage discrepancy resolved by
-  composing rev 9 from the close-time re-read (see header).
-- **Detour work (outside regime)**: README.md + LICENSE (GPL-2.0-only)
-  composed and committed; build instructions corrected from Lee's
-  build.sh (tsc + esbuild IIFE/SM → bundle.js; play = open index.html).
+- **About-dialog description (dialogs-meta 1→2)**: queue item 2 executed
+  clean. Gate order honored: rule-5 full re-read FIRST (confirmed About
+  home; the disk table's "presumed" flag retired), THEN Lee content
+  ruling (compact scrollable card; one-line credit: "Original Space
+  Monopoly created by David Vivash."; one-line port description carrying
+  rev 1's logic-faithful/renderer-approximate split; six-beat gameplay
+  list), THEN compose. Prose sourced from README.md — the Session-31
+  open-item note that README's "The Original Game" section was a proven
+  skeleton paid off as-is. Implementation notes: scroll body is inline
+  maxHeight 240px + overflowY auto (single-file reissue; no chrome
+  coupling); Dismiss button pinned outside the scroll region; orig
+  AboutForm trivial ⇒ content marked Lee-ruled port ADDITION in the
+  module header. Process ran clean: one file, one issuance, build-green
+  receipt, Lee-verified, zero splice events, no compaction boundary hit.
+- **Session-close bookkeeping**: About item removed from OPEN ITEMS and
+  QUEUE; queue renumbered (alignment survey → 2, responsive → 3,
+  bootstrap regen → 4); this rev 10 + FRESH_BOOTSTRAP regeneration are
+  the session close.
 
 ## OPEN ITEMS
 
-- **About-dialog game description** (presumed dialogs-meta.ts rev 1→2):
-  brief game/gameplay description for Help→About. Prerequisites:
-  (a) rule-5 full re-read of dialogs-meta.ts to CONFIRM About lives
-  there; (b) Lee content ruling — length, and fidelity posture (credit
-  the original/"port of" framing vs original-work framing; README's
-  "The Original Game"/"This Port" sections are a proven prose skeleton).
 - **Source-header copyright notices OWED** (repo hygiene): short GPL-
   2.0-only notice + copyright line at top of each .ts file; batch with
-  any future code pass.
+  any future code pass. (dialogs-meta rev 2 reissued WITHOUT the notice
+  — the batch remains open and grows no larger by waiting.)
 - **Four Todo residuals (PARKED, paste-sized)**: (a) Buildings entity —
   drawCellEntity has no buildings branch; confirm against orig evidence,
   then implement or consciously drop. (b) Player-token color source
@@ -176,25 +218,36 @@ Repo artifacts outside the regime: README.md, LICENSE (GPL-2.0).
   Okay-vs-Save persist asymmetry; deliberate fidelity design; dialogs-
   side patch awaiting Lee ruling.
 - **Currency symbol raw byte** (verify before ship): default assumed £
-  (Windows-1252 mojibake); confirm against orig binary.
+  (Windows-1252 mojibake); confirm against orig binary. (Session-32
+  note: About text uses £ hardcoded from README prose — shares this
+  open item's fate; no independent verification done.)
 - **SCAFFOLD-NOTES amendment log**: dated line for DEVIATION:[square-cells]
   still owed (Lee's hand at next scaffold-notes touch).
 - **RENDERER-ARCHIVE junction verification (minor)**: single-APPEND-LOG
   confirmation folded into Session-30 paste — Lee confirms when next
   touching that file.
+- **About scroll-styling promotion (parked, minor)**: the About body's
+  inline 240px/overflow could be promoted to a named chrome CSS class
+  during the responsive/alignment CSS survey batch — decide there.
 
 ## QUEUE
 
 1. **Todo residuals batch** (a)–(d): all paste-sized; one session with
    Lee-supplied orig materials. Implement/conscious-drop rulings are
    Lee's.
-2. **About-dialog description** (dialogs-meta 1→2): confirm home
-   (re-read), then Lee content ruling, then compose.
-3. **Dialog content-alignment survey** (NEW, Session 31): Lee-flagged;
+2. **Dialog content-alignment survey** (Session 31): Lee-flagged;
    evidence = trade-dialog ragged rows, band flex, 70px qty fields.
-   Propose a batch.
+   Propose a batch. Required pastes: dialogs-game, dialogs-core (CSS-
+   bearing regions via renderer-chrome).
+3. **About-dialog version line** (dialogs-meta rev 3 candidate,
+   post-v1.0.0): small "Port vX.Y.Z" line in the About dialog.
+   Mechanism ruled: build.sh reads VERSION and passes it to esbuild
+   via --define; declare const lives in dialogs-meta — no scaffold
+   touch, no hand-maintained duplicate; check.sh tsc stays green
+   (the declaration satisfies it).
 4. **Responsive-design survey** (see Live Directions): scope a batch
-   proposal; natural pairing = queue item 3 (one pass, both audits).
+   proposal; natural pairing = queue item 2 (one pass, both audits);
+   may also absorb the About scroll-class promotion decision.
 5. **Bootstrap regeneration** — at each session close, from this file.
 
 ## SESSION-OPEN PROTOCOL
