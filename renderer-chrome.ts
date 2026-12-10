@@ -1,5 +1,5 @@
 // ============================================================================
-// SPACE MONOPOLY PORT — RENDERER CHROME (renderer-chrome.ts) — rev 3
+// SPACE MONOPOLY PORT — RENDERER CHROME (renderer-chrome.ts) — rev 4
 // Split from renderer.ts rev 25 (rev-26 wave, Session 30). ZERO BEHAVIOR
 // CHANGE at split; bodies carried VERBATIM from rev 25 except ownership
 // re-points: chrome-local fields keep `this.`; shell-owned logic is
@@ -11,6 +11,9 @@
 // (not the constructor) drop `readonly` (TS2540 under strict mode);
 // definite-assignment `!` retained. Logged for ARCHIVE.
 //
+// rev 4 (Session 34): Lee's 1.0.4 findings — center side-panel text:
+// .sm-panel h4 (covers the PLAYERS heading) and .sm-players li centered;
+// .sm-comrow button text-align left → center (company names). CSS only.
 // rev 3 (Session 33): LEE VISUAL-PASS FOLLOW-UP (post trade-dialog
 // close): (1) side-panel current-player box (player name + balance)
 // CENTERED — the left-aligned text in the top-right panel looked odd
@@ -118,18 +121,18 @@ html, body { margin: 0; height: 100%; }
 .sm-panel { background: #1d1d30; border: 1px solid #3a3a58; border-radius: 6px;
   padding: 10px; }
 .sm-panel h4 { margin: 0 0 6px 0; font-size: 12px; text-transform: uppercase;
-  letter-spacing: 0.08em; color: #9a9ac0; }
+  letter-spacing: 0.08em; color: #9a9ac0; text-align: center; }
 .sm-current { cursor: pointer; }
 /* rev 3 (Lee visual pass): current-player box name + balance centered. */
 .sm-current .sm-cpname, .sm-current .sm-money { text-align: center; }
 .sm-cpname { font-size: 15px; margin-bottom: 2px; min-height: 19px; }
 .sm-money { font-size: 20px; font-weight: 700; }
 .sm-players { list-style: none; margin: 0; padding: 0; }
-.sm-players li { padding: 3px 4px; cursor: pointer; }
+.sm-players li { padding: 3px 4px; cursor: pointer; text-align: center; }
 .sm-comrow { display: flex; align-items: center; gap: 8px; padding: 6px 0;
   border-bottom: 1px solid ${TURNBOX_SEP}; }
 .sm-comrow:last-child { border-bottom: none; }
-.sm-comrow button { flex: 1; text-align: left; }
+.sm-comrow button { flex: 1; text-align: center; }
 .sm-swatch { width: 14px; height: 14px; border-radius: 3px; flex: none;
   border: 1px solid #333; position: relative; }
 .sm-swatch .sm-dot { position: absolute; inset: 4px; background: #ffffff;

@@ -1,11 +1,16 @@
 // ============================================================================
-// SPACE MONOPOLY PORT — DIALOG CORE MODULE (dialogs-core.ts) — rev 4
+// SPACE MONOPOLY PORT — DIALOG CORE MODULE (dialogs-core.ts) — rev 5
 // Structural split of dialogs.ts rev 8 (Session 27): this module holds
 // dialog CSS injection, shared DOM helpers, the modal wrapper + queue,
 // and the generic boxes. History/rationale: ARCHIVE.md (Sections 0–5;
 // former DIALOGS-NOTES §13.2 absorbed) / RENDERER-ARCHIVE.md (renderer
 // deep history). Former notes files dissolved Session 28.
 //
+// rev 5 (Session 34): Lee's 1.0.4 findings — center dialog chrome:
+// (1) .sm-actions truly gets justify-content:center (rev 4's comment
+// claimed it but the declaration was missing from the shipped rule);
+// (2) .sm-modal h3 centered — dialog titles ("New Company!", etc.)
+// were default left-aligned. CSS only.
 // rev 4 (Session 33): LEE VISUAL-PASS FOLLOW-UP (post trade-dialog
 // close): (1) .sm-actions CENTERED (justify-content:center) — bottom
 // buttons on ALL dialogs; (2) table cell centering scoped to EVENT
@@ -63,7 +68,9 @@ const DIALOG_CSS = `
   border: 1px solid #4a4a6a; border-radius: 4px; padding: 4px 8px; width: 140px; }
 .sm-modal .sm-row { display: flex; gap: 8px; align-items: center; margin: 6px 0;
   flex-wrap: wrap; }
-.sm-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.sm-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;
+  justify-content: center; }
+.sm-modal h3 { margin: 0 0 10px 0; text-align: center; }
 .sm-status { color: #ff9a9a; font-size: 13px; min-height: 18px; }
 .sm-toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
   background: #2e2e52; border: 1px solid #6a6aa0; border-radius: 6px; padding: 10px 18px;
