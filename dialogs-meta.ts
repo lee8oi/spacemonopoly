@@ -1,5 +1,5 @@
 // ============================================================================
-// SPACE MONOPOLY PORT — META DIALOGS MODULE (dialogs-meta.ts) — rev 2
+// SPACE MONOPOLY PORT — META DIALOGS MODULE (dialogs-meta.ts) — rev 3
 // Preferences (orig Preferences.cpp), high scores (orig HighScores), final
 // standings (orig OverForm Finish), about, quit confirm. Structural split
 // of dialogs.ts rev 8 (Session 27, spine §15.4): content carried VERBATIM;
@@ -7,6 +7,15 @@
 // substantive reissue (§15.3 piggyback rule). History/rationale:
 // DIALOGS-NOTES.md / RENDERER-NOTES.md; full narrative in RENDERER-ARCHIVE.md.
 //
+// Rev 3 (Session 33): About-dialog VERSION LINE per Lee ruling (queue item
+// 3, STATE rev 11): "Port vX.Y.Z" appended as the last line of the
+// scrollable About body. Version source = repo-root VERSION file,
+// injected at BUILD time (build.sh reads it and passes esbuild
+// --define:PORT_VERSION=...). The declare-const below (ABOUT region)
+// satisfies tsc/check.sh; runtime ALWAYS goes through the esbuild
+// bundle, so the substitution is guaranteed present. VERSION bump
+// policy: per-task patch bumps on dev (STATE rev 11). All other
+// regions carried verbatim from rev 2.
 // Rev 2 (Session 32): About dialog expanded per Lee ruling (queue item 2):
 // one-line credit to original author (David Vivash), one-line port
 // description, and a basic gameplay list — wrapped in a scrollable
@@ -345,6 +354,12 @@ export function standingsDialog(
 // port line, six-beat gameplay list — inside a scrollable body so the
 // modal stays compact regardless of content length (acceptance = user-
 // perceived, rule 2; max-height is a tunable, not a geometry contract).
+
+// Rev 3: esbuild --define substitution target (build.sh passes
+// --define:PORT_VERSION=<contents of VERSION>). Declaration satisfies
+// tsc; the bundle assigns the literal.
+declare const PORT_VERSION: string;
+
 export function aboutDialog(): void {
   const box = el('div');
   box.appendChild(el('h3', undefined, 'Space Monopoly'));
@@ -381,6 +396,12 @@ export function aboutDialog(): void {
   ];
   for (const b of beats) list.appendChild(el('li', undefined, b));
   body.appendChild(list);
+
+  // Rev 3 (Lee ruling, queue item 3): build-version line, last in the
+  // scrollable body. PORT_VERSION injected via esbuild --define (see
+  // declare-const above); tagged releases show their own version.
+  body.appendChild(el('div', 'sm-hint', `Port v${PORT_VERSION}`));
+
   box.appendChild(body);
 
   const actions = el('div', 'sm-actions');
