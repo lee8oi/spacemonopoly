@@ -1,5 +1,5 @@
 // ============================================================================
-// SPACE MONOPOLY PORT — EVENT DIALOGS MODULE (dialogs-events.ts) — rev 2
+// SPACE MONOPOLY PORT — EVENT DIALOGS MODULE (dialogs-events.ts) — rev 3
 // Founding / split / merger announcement dialogs (orig NewCom / SplitForm /
 // Merger form). Structural split of dialogs.ts rev 8 (Session 27, spine
 // §15.4): content carried VERBATIM — region commentary relocates to the
@@ -9,6 +9,13 @@
 // RENDERER-ARCHIVE.md.
 //
 // Rev 1 = verbatim carry from dialogs.ts rev 8; zero behavior change.
+// rev 3 (Session 33): LEE VISUAL-PASS FOLLOW-UP (post trade-dialog
+// close): (1) found name in the trade-band CENTERED (matches orig
+// VCL Label centering, ComForm.cpp `Left=180-Width/2` pattern);
+// table cell centering is a rev-4 dialogs-core CSS concern for EVENTS
+// only; the found/buy quantity inputs and Sell/Buy/MaxBuy/Sell All
+// buttons now carry .sm-actsame equal widths (visual polish, Lee-
+// flagged on Screenshot of trade dialog).
 // rev 2 (Session 31): all four banner swatch fills re-point to
 // companyDisplayColor() (dialogs-core rev 2) —
 // DEVIATION:[company-color-contrast]: banner swatches paint the DISPLAY
@@ -62,6 +69,11 @@ export interface MergerTableRow {
 // evidence (DIALOGS-NOTES §12.4) — headline "New Company!", bold lead
 // "A new company has been formed", then the three orig sentences.
 // Color banner retained (DEVIATION:[color-banner] — orig is plain).
+// STYLE ONLY (rev 3, Lee visual pass): sm-events wrapper centers event-
+// table cells (split/merger); periodicity guards for the port-added
+// terminal periods — the ORIG appends NO period after company names
+// (ComForm.cpp:41, Merger.cpp:26/29 — Caption = "…" + Name, verbatim),
+// so a name ending in "." takes no extra ".".
 export function foundingDialog(
   state: AppState,
   companyId: number,
@@ -75,25 +87,33 @@ export function foundingDialog(
     const box = el('div');
     box.appendChild(el('h3', undefined, 'New Company!'));
 
+    // Rev 3 (Lee visual pass): orig centers EVERY label (ComForm.cpp
+    // Left=180-Width/2); banner + body wrap in .sm-centercol.
+    const bodyWrap = el('div', 'sm-centercol');
+
+    // Founding banner (rev 3): found name centers like the orig VCL
+    // labels (Left=180-Width/2 centering, ComForm.cpp).
     const banner = el('div', 'sm-splitbanner');
     const swatch = el('span', 'sm-swatch');
     // rev 2: DISPLAY palette, not state hue (DEVIATION:[company-color-contrast])
     swatch.style.background = companyDisplayColor(companyId);
     banner.appendChild(swatch);
     banner.appendChild(el('strong', undefined, c.name));
-    box.appendChild(banner);
+    bodyWrap.appendChild(banner);
 
     const lead = el('div');
     lead.appendChild(el('strong', undefined, 'A new company has been formed.'));
-    box.appendChild(lead);
+    bodyWrap.appendChild(lead);
 
-    box.appendChild(el('div', undefined,
-      `The new company's name is ${c.name}.`));
-    box.appendChild(el('div', undefined,
+    // Period guard (rev 3): orig appends no "." after names (ComForm.cpp:41).
+    bodyWrap.appendChild(el('div', undefined,
+      `The new company's name is ${c.name}${c.name.endsWith('.') ? '' : '.'}`));
+    bodyWrap.appendChild(el('div', undefined,
       `The shares will start at ${formatMoney(BigInt(c.value))} each.`));
-    box.appendChild(el('div', undefined,
+    bodyWrap.appendChild(el('div', undefined,
       `${founder.name} will get five free shares in the company and ` +
       `${formatMoney(BigInt(c.value))}.`));
+    box.appendChild(bodyWrap);
 
     const actions = el('div', 'sm-actions');
     const ok = el('button', undefined, 'OK');
@@ -133,7 +153,7 @@ export function splitDialog(
   queueModal((release) => {
     const s = state;
     const c = s.company[companyId];
-    const box = el('div');
+    const box = el('div', 'sm-events');
     box.appendChild(el('h3', undefined, 'Shares Split Two For One!'));
 
     const banner = el('div', 'sm-splitbanner');
@@ -215,7 +235,7 @@ export function mergerDialog(
     const s = state;
     const survivor = s.company[survivorId];
     const absorbed = s.company[absorbedId];
-    const box = el('div');
+    const box = el('div', 'sm-events');
     box.appendChild(el('h3', undefined, 'Merger!'));
 
     // Absorbed banner (struck-through name to signal it's gone).
@@ -239,11 +259,13 @@ export function mergerDialog(
     box.appendChild(banner2);
 
     // Orig Merger body (Batch A): three formalized sentences.
+    // Period guards (rev 3): orig appends no "." after names (Merger.cpp:26/29).
+    const endp = (nm: string): string => (nm.endsWith('.') ? '' : '.');
     box.appendChild(el('div', undefined,
       `There has been a merger between ${survivor.name} and ` +
-      `${absorbed.name}.`));
+      `${absorbed.name}${endp(absorbed.name)}`));
     box.appendChild(el('div', undefined,
-      `The new company will take the name of ${survivor.name}.`));
+      `The new company will take the name of ${survivor.name}${endp(survivor.name)}`));
     box.appendChild(el('div', undefined,
       `The cost of ${survivor.name} shares will be ` +
       `${formatMoney(BigInt(survivor.value))}.`));

@@ -1,11 +1,30 @@
 // ============================================================================
-// SPACE MONOPOLY PORT — DIALOG CORE MODULE (dialogs-core.ts) — rev 2
+// SPACE MONOPOLY PORT — DIALOG CORE MODULE (dialogs-core.ts) — rev 4
 // Structural split of dialogs.ts rev 8 (Session 27): this module holds
 // dialog CSS injection, shared DOM helpers, the modal wrapper + queue,
 // and the generic boxes. History/rationale: ARCHIVE.md (Sections 0–5;
 // former DIALOGS-NOTES §13.2 absorbed) / RENDERER-ARCHIVE.md (renderer
 // deep history). Former notes files dissolved Session 28.
 //
+// rev 4 (Session 33): LEE VISUAL-PASS FOLLOW-UP (post trade-dialog
+// close): (1) .sm-actions CENTERED (justify-content:center) — bottom
+// buttons on ALL dialogs; (2) table cell centering scoped to EVENT
+// TABLES via .sm-modal .sm-events table (name col keeps baseline-ish
+// left read via text-align:left on :first-child);
+// (3) .sm-actsame width-normalizer: uniform button widths (min 96px
+// but flex-grow capped to the widest sibling via max-content floor).
+// Style only — no logic changes.
+// rev 3 (Session 33): ALIGNMENT SURVEY BATCH (Lee-approved scope):
+//  (1) NEW named classes in DIALOG_CSS replacing trade-dialog inline
+//      styles: .sm-tradeband / .sm-tradeband-flipper / .sm-tradeband-
+//      name / .sm-tradebox / .sm-qty (values carried EXACT — zero
+//      intended visual change; the band BACKGROUND stays a dynamic
+//      inline fill set per-refresh by dialogs-game).
+//  (2) NEW .sm-kv label/value grid (auto 1fr columns) shared by trade
+//      dialog details, player details, and final standings — aligned
+//      columns replacing ragged per-row flex; hint spans both columns.
+//  (3) NEW .sm-aboutbody: About scroll cap PROMOTED from dialogs-meta
+//      inline style (parked open item CLOSED).
 // rev 2 (Session 31), three changes, rest carried VERBATIM from rev 1:
 //  (1) FOLD-IN: the `modal` export patch (landed on disk as a chat patch
 //      after rev 1) becomes official — zero behavior change, semantics
@@ -75,6 +94,36 @@ tr.sm-newentry { background: #2e2e52; font-weight: 700; }
 /* Rev 8: preferences group sections (§12.4 Batch E). */
 .sm-grouptitle { font-weight: 600; margin: 12px 0 2px 0; }
 .sm-indent { margin-left: 22px; }
+/* Rev 3 (Session 33 alignment survey): named classes replacing trade
+   dialog inline styles + shared label/value column alignment. Flipper
+   and qty rules use compound selectors so they outrank the generic
+   .sm-modal button / input[type=text] rules above (specificity + order).
+   .sm-kv: grid rows = label span + value strong pairs; row-gap 6px
+   matches the old per-row 6px collapsed margins. */
+.sm-kv { display: grid; grid-template-columns: auto 1fr; column-gap: 10px;
+  row-gap: 6px; align-items: baseline; margin: 6px 0; }
+.sm-kv > .sm-hint { grid-column: 1 / -1; }
+.sm-tradebox { width: 380px; }
+.sm-tradeband { display: flex; align-items: center; gap: 10px;
+  margin: -4px 0 10px 0; padding: 8px 10px; border-radius: 6px;
+  color: #ffffff; }
+.sm-modal .sm-tradeband-flipper { background: rgba(255,255,255,0.15);
+  color: #ffffff; border: 1px solid rgba(255,255,255,0.7); flex: 0 0 auto; }
+.sm-tradeband-name { flex: 1 1 auto; text-align: center; font-size: 16px; }
+.sm-modal input.sm-qty { width: 70px; }
+.sm-aboutbody { max-height: 240px; overflow-y: auto; }
+/* Rev 4 (Lee visual-pass follow-up): .sm-actsame = equal-width action
+   buttons in a row (flex-grow equalizes, min-width 96px guarantees
+   click/tap area, max-content floor stops extreme stretch on narrow
+   buttons in wide rows). Event-table centering: numeric/share columns
+   center; the Player name column keeps a left read. */
+.sm-modal .sm-actsame button { flex: 1 1 0; min-width: 96px; }
+.sm-modal .sm-events table td:not(:first-child),
+.sm-modal .sm-events table th:not(:first-child) { text-align: center; }
+/* Rev 4 (Lee visual pass): founding dialog body — orig centers every
+   label (ComForm.cpp Left=180-Width/2); banner flex centers too. */
+.sm-centercol { text-align: center; }
+.sm-centercol .sm-splitbanner { justify-content: center; }
 `;
 
 export function injectDialogStyles(): void {

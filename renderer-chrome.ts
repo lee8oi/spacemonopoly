@@ -1,5 +1,5 @@
 // ============================================================================
-// SPACE MONOPOLY PORT — RENDERER CHROME (renderer-chrome.ts) — rev 2
+// SPACE MONOPOLY PORT — RENDERER CHROME (renderer-chrome.ts) — rev 3
 // Split from renderer.ts rev 25 (rev-26 wave, Session 30). ZERO BEHAVIOR
 // CHANGE at split; bodies carried VERBATIM from rev 25 except ownership
 // re-points: chrome-local fields keep `this.`; shell-owned logic is
@@ -11,6 +11,13 @@
 // (not the constructor) drop `readonly` (TS2540 under strict mode);
 // definite-assignment `!` retained. Logged for ARCHIVE.
 //
+// rev 3 (Session 33): LEE VISUAL-PASS FOLLOW-UP (post trade-dialog
+// close): (1) side-panel current-player box (player name + balance)
+// CENTERED — the left-aligned text in the top-right panel looked odd
+// next to the centered teal turn box (Lee, Screenshot of full
+// interface); (2) Finish Turn button gets a bigger tap area —
+// padding 10px 0 (was 4px 10px inherited) so it visually anchors the
+// panel bottom and invites press. CSS-only.
 // rev 2 (Session 31): side-panel swatch fill re-points to
 // companyDisplayColor() (dialogs-core rev 2) —
 // DEVIATION:[company-color-contrast]: DISPLAY palette (Lee: yellow
@@ -113,6 +120,8 @@ html, body { margin: 0; height: 100%; }
 .sm-panel h4 { margin: 0 0 6px 0; font-size: 12px; text-transform: uppercase;
   letter-spacing: 0.08em; color: #9a9ac0; }
 .sm-current { cursor: pointer; }
+/* rev 3 (Lee visual pass): current-player box name + balance centered. */
+.sm-current .sm-cpname, .sm-current .sm-money { text-align: center; }
 .sm-cpname { font-size: 15px; margin-bottom: 2px; min-height: 19px; }
 .sm-money { font-size: 20px; font-weight: 700; }
 .sm-players { list-style: none; margin: 0; padding: 0; }
@@ -128,6 +137,8 @@ html, body { margin: 0; height: 100%; }
 .sm-turnbox { background: #008080; color: #063030; font-size: 38px;
   font-weight: 700; text-align: center; padding: 8px  0; border-radius: 4px;
   flex: none; min-height: 24px; }
+/* rev 3 (Lee visual pass): Finish Turn — larger tap/click area. */
+.sm-side > button { padding: 10px 0; font-size: 15px; }
 @media (max-width: 720px) {
   .sm-root { height: auto; min-height: 100vh; }
   .sm-content { flex-direction: column; }

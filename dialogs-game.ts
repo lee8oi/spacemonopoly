@@ -1,5 +1,5 @@
 // ============================================================================
-// SPACE MONOPOLY PORT — GAME DIALOGS MODULE (dialogs-game.ts) — rev 8
+// SPACE MONOPOLY PORT — GAME DIALOGS MODULE (dialogs-game.ts) — rev 10
 // Role: new-game dialog (orig TPlayInfo/Players.cpp), trade dialog (orig
 // ComInfoForm), player-details dialog (orig ListBox1DblClick). One of four
 // modules split from dialogs.ts rev 8 (Session 27, spine §15.4); re-exported
@@ -10,6 +10,14 @@
 // functions is retained where it documents LIVE contracts (fidelity tags,
 // quirks, gating invariants); per-batch narrative is archive-owned.
 //
+// rev 9 (Session 33): ALIGNMENT SURVEY BATCH — inline styles replaced
+// by named classes from dialogs-core rev 3 (zero intended visual
+// change): trade box 380px → .sm-tradebox; header band + flippers +
+// name → .sm-tradeband family (band BACKGROUND stays a per-refresh
+// inline fill — it is dynamic data, not static chrome); qty fields →
+// input.sm-qty. Detail lines → .sm-kv label/value GRID (auto/1fr
+// columns) — "Company Size / Cost of Shares / Major Shareholder"
+// values now column-align (the Session-31 ragged-rows evidence).
 // rev 8 (Session 31): trade-band fill re-points to companyDisplayColor()
 // from dialogs-core rev 2 — DEVIATION:[company-color-contrast]: display
 // palette (Lee: yellow #e0e000, green #5eea2f) replaces orig state hues
@@ -307,44 +315,38 @@ export function tradeDialog(
   const s = state;
   let com = startCom;
 
-  const box = el('div');
-  box.style.width = '380px'; // FIXED:[trade-dialog-width] — see contracts
-  // above; measured shrink-to-fit oscillation 352.5↔343.3px (probe
-  // receipts S31), 380px = Lee-tuned constant with growth headroom.
+  const box = el('div', 'sm-tradebox'); // FIXED:[trade-dialog-width] —
+  // .sm-tradebox (dialogs-core rev 3) = constant 380px, Lee-tuned —
+  // absorbs share-count caption growth so the dialog never re-lays-out
+  // mid-purchase (probe receipts S31; measured shrink-to-fit
+  // oscillation 352.5↔343.3px).
 
-  // Header band: flippers flank the centered company name (flex:1).
-  const band = el('div');
-  band.style.cssText =
-    'display:flex;align-items:center;gap:10px;margin:-4px 0 10px 0;' +
-    'padding:8px 10px;border-radius:6px;color:#ffffff;';
-  const bandPrev = el('button', undefined, '\u2039 Previous');
-  const bandNext = el('button', undefined, 'Next \u203a');
-  for (const b of [bandPrev, bandNext]) {
-    // Light-on-color button faces so the pair reads on any company color.
-    b.style.cssText =
-      'background:rgba(255,255,255,0.15);color:#ffffff;' +
-      'border:1px solid rgba(255,255,255,0.7);flex:0 0 auto;';
-  }
-  const bandName = el('strong');
-  bandName.style.cssText = 'flex:1 1 auto;text-align:center;font-size:16px;';
+  // Header band: flippers flank the centered company name (.sm-tradeband
+  // family, dialogs-core rev 3; background set per-refresh below).
+  const band = el('div', 'sm-tradeband');
+  const bandPrev = el('button', 'sm-tradeband-flipper', '\u2039 Previous');
+  const bandNext = el('button', 'sm-tradeband-flipper', 'Next \u203a');
+  const bandName = el('strong', 'sm-tradeband-name');
   band.appendChild(bandPrev);
   band.appendChild(bandName);
   band.appendChild(bandNext);
   box.appendChild(band);
 
-  // Detail lines (orig captions, verbatim).
-  const infoLines = el('div');
+  // Detail lines (orig captions, verbatim) — .sm-kv label/value grid
+  // (rev 9): span/strong children alternate as grid cells; values
+  // column-align across all three rows.
+  const infoLines = el('div', 'sm-kv');
   box.appendChild(infoLines);
 
-  // Sell group: "You own {n} shares in this company".
+  // Sell group: "You own {n} shares in this company" — row gains
+  // .sm-actsame (rev 10): its children buttons equalize in width.
   const sellCap = el('div', 'sm-grouptitle');
-  const sellRow = el('div', 'sm-row');
+  const sellRow = el('div', 'sm-row sm-actsame');
   const sellAll = el('button', undefined, 'Sell All');
   const sellBtn = el('button', undefined, 'Sell >>>');
-  const sellQty = el('input') as HTMLInputElement;
+  const sellQty = el('input', 'sm-qty') as HTMLInputElement;
   sellQty.type = 'text';
   sellQty.placeholder = 'amount';
-  sellQty.style.width = '70px';
   sellRow.appendChild(sellAll);
   sellRow.appendChild(sellBtn);
   sellRow.appendChild(sellQty);
@@ -352,15 +354,15 @@ export function tradeDialog(
   box.appendChild(sellCap);
   box.appendChild(sellRow);
 
-  // Buy group: "You can buy up to {n} shares in this company".
+  // Buy group: "You can buy up to {n} shares in this company" — row
+  // gains .sm-actsame (rev 10) to mirror the sell row.
   const buyCap = el('div', 'sm-grouptitle');
-  const buyRow = el('div', 'sm-row');
+  const buyRow = el('div', 'sm-row sm-actsame');
   const maxBuy = el('button', undefined, 'Max Buy');
   const buyBtn = el('button', undefined, 'Buy >>>');
-  const buyQty = el('input') as HTMLInputElement;
+  const buyQty = el('input', 'sm-qty') as HTMLInputElement;
   buyQty.type = 'text';
   buyQty.placeholder = 'amount';
-  buyQty.style.width = '70px';
   buyRow.appendChild(maxBuy);
   buyRow.appendChild(buyBtn);
   buyRow.appendChild(buyQty);
@@ -403,11 +405,10 @@ export function tradeDialog(
       ['Major Shareholder', major],
     ];
     for (const [k, v] of rows) {
-      const r = el('div', 'sm-row');
-      r.appendChild(el('span', undefined, `${k}:`));
-      const val = el('strong', undefined, v);
-      r.appendChild(val);
-      infoLines.appendChild(r);
+      // Direct span/strong children of .sm-kv — the grid binds them
+      // into aligned label/value columns (no per-row wrappers).
+      infoLines.appendChild(el('span', undefined, `${k}:`));
+      infoLines.appendChild(el('strong', undefined, v));
     }
     if (gated) {
       const note = el('div', 'sm-hint',
@@ -525,17 +526,18 @@ export function detailsDialog(
   lead.appendChild(el('strong', undefined, `Details of ${view.name}`));
   box.appendChild(lead);
 
+  // Summary rows — .sm-kv grid (rev 9): aligned label/value columns.
   const summary: Array<[string, string]> = [
     ['Money in the Bank', formatMoney(view.money)],
     ['Net worth of Shares', formatMoney(view.shareWealth)],
     ['Total Wealth', formatMoney(view.netWealth)],
   ];
+  const kv = el('div', 'sm-kv');
   for (const [k, v] of summary) {
-    const r = el('div', 'sm-row');
-    r.appendChild(el('span', undefined, `${k}:`));
-    r.appendChild(el('strong', undefined, v));
-    box.appendChild(r);
+    kv.appendChild(el('span', undefined, `${k}:`));
+    kv.appendChild(el('strong', undefined, v));
   }
+  box.appendChild(kv);
 
   box.appendChild(el('div', undefined, 'Share Details:'));
   const table = el('table');
