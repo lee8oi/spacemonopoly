@@ -1,4 +1,4 @@
-# STATE.md — SPACE MONOPOLY PORT — LIVE STATE (rev 11)
+# STATE.md — SPACE MONOPOLY PORT — LIVE STATE (rev 12)
 # Sole source of live truth. Successor to the five-spine notes regime
 # (dissolved Session 28 — migration CLOSED; see ARCHIVE.md Section 0).
 # Decision rationale & full history: ARCHIVE.md (Sections 0–5, all
@@ -12,6 +12,26 @@
 # FRESH_BOOTSTRAP.md = derived pointer, regenerated each session close,
 # non-authoritative.
 #
+# rev 12 (Session 33): TWO TASKS CLOSED. (1) RELEASE v1.0.0 CUT AND
+# SHIPPED — first deploy.sh run: merge dev → main (ff), build gate,
+# annotated tag v1.0.0 at b570f43, push origin main --tags, scp
+# bundle-then-index to VPS. LIVE: leeforest.dev/spacemonopoly.
+# (2) ABOUT-DIALOG VERSION LINE CLOSED (queue item 3) — dialogs-meta
+# rev 2→3: "Port v" + PORT_VERSION as last line of the scrollable
+# About body, sm-hint styling, Lee-verified in local browser
+# ("small text at the bottom, which is fine"). VERSION SOURCE =
+# build.sh reads repo-root VERSION, passes esbuild
+# --define:PORT_VERSION=...; declare const in dialogs-meta ABOUT
+# region satisfies check.sh tsc; bundle verified: identifier fully
+# consumed (zero residual PORT_VERSION in bundle.js). FIRST PER-TASK
+# PATCH BUMP: 1.0.1 (About line lands displaying its own completed
+# state). Gate receipt: check.sh caught a mid-edit missing
+# declaration on first attempt (identifier referenced before
+# declaration landed); fixed; check + build green. Zero splice
+# events; §1 baseline untouched (dialog content only, no geometry
+# contracts). Disk table below: dialogs-meta 2→3. Chrome zygote
+# "broken pipe" stderr at local launch = Chrome-internal noise,
+# not our code (Lee-raised, ruled irrelevant: game rendered fine).
 # rev 11 (Session 33 open, PRE-RELEASE BOOKKEEPING): RELEASE REGIME
 # ADOPTED (Lee rulings): versioned releases x.y.z. VERSION file at repo
 # root = single source of release version (starts 1.0.0); the file
@@ -114,15 +134,15 @@
 | dialogs-core.ts | 2 | palette home: COMPANY_DISPLAY_COLORS + companyDisplayColor; `modal` patch FOLDED; header repointed to ARCHIVE.md |
 | dialogs-events.ts | 2 | 4 banner swatch fills on display palette |
 | dialogs-game.ts | 8 | rev 7 = 380px pinned trade-dialog width (Lee-applied); rev 8 = trade-band fill re-point + header lineage/spine repoints |
-| dialogs-meta.ts | 2 | About EXPANDED (Lee-ruled port ADDITION): credit line + port line + 6 gameplay beats in INLINE scrollable body (240px cap); orig AboutForm trivial — content beyond orig card |
+| dialogs-meta.ts | 3 | rev 3 = About version line ("Port vX.Y.Z", esbuild --define from VERSION; last line of scrollable body); rev 2 = About EXPANDED (credit + port line + 6 beats, inline 240px scroll); orig AboutForm trivial — content beyond orig card |
 | dialogs.ts | 9 | barrel — wildcard re-exports of the four modules |
 | renderer.ts | 27 | app shell; rev 27 = moneyShow repaint on display palette |
 | renderer-chrome.ts | 2 | build-time swatch fill on display palette |
 | renderer-board.ts | 2 | token fill on display palette; '#888' fallback preserved |
 | scaffold.ts | frozen | +2 sanctioned amendments; do not touch; state hues = fidelity record |
 
-Build: green (Lee-confirmed after every issuance; Session-32 receipt
-after dialogs-meta rev 2; About Lee-verified "looks good"). §1 baseline
+Build: green (Lee-confirmed after every issuance; Session-33 receipt
+after dialogs-meta rev 3; version line Lee-verified "fine as-is"). §1 baseline
 last structurally verified Session 31 close; Session 32 touched dialog
 content only (no geometry contracts). Docs directory: STATE.md,
 ARCHIVE.md (Sections 0–5 complete), FRESH_BOOTSTRAP.md,
@@ -247,16 +267,10 @@ outside the regime: README.md, LICENSE (GPL-2.0).
    evidence = trade-dialog ragged rows, band flex, 70px qty fields.
    Propose a batch. Required pastes: dialogs-game, dialogs-core (CSS-
    bearing regions via renderer-chrome).
-3. **About-dialog version line** (dialogs-meta rev 3 candidate,
-   post-v1.0.0): small "Port vX.Y.Z" line in the About dialog.
-   Mechanism ruled: build.sh reads VERSION and passes it to esbuild
-   via --define; declare const lives in dialogs-meta — no scaffold
-   touch, no hand-maintained duplicate; check.sh tsc stays green
-   (the declaration satisfies it).
-4. **Responsive-design survey** (see Live Directions): scope a batch
+3. **Responsive-design survey** (see Live Directions): scope a batch
    proposal; natural pairing = queue item 2 (one pass, both audits);
    may also absorb the About scroll-class promotion decision.
-5. **Bootstrap regeneration** — at each session close, from this file.
+4. **Bootstrap regeneration** — at each session close, from this file.
 
 ## SESSION-OPEN PROTOCOL
 
