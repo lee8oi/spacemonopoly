@@ -16,7 +16,13 @@
 # ADOPTED (Lee rulings): versioned releases x.y.z. VERSION file at repo
 # root = single source of release version (starts 1.0.0); the file
 # lives ON DEV and is bumped there as part of stable-state work,
-# flowing to main via the merge (Lee ruling, S33). deploy.sh
+# flowing to main via the merge (Lee ruling, S33). BUMP POLICY
+# (Lee ruling, S33): every COMPLETED TASK bumps the dev VERSION
+# patch digit (1.0.1, 1.0.2, …); intermediate patch states are
+# never published. A release-worthy milestone jumps the MINOR
+# digit (1.1.0) and that is what merges to main and deploys.
+# Per-task bumping STARTS after v1.0.0 ships (= current
+# Session-32 stable state). deploy.sh
 # (LOCAL-ONLY, gitignored, supersedes the stray upload.sh, which was
 # deleted) = the release ritual: refuse unless on clean, dev-fully-
 # merged main → build gate (build.sh) → tag v$(VERSION) annotated →
