@@ -1,11 +1,27 @@
 // ============================================================================
-// SPACE MONOPOLY PORT — RENDERER BOARD (renderer-board.ts) — rev 2
+// SPACE MONOPOLY PORT — RENDERER BOARD (renderer-board.ts) — rev 3
 // Split from renderer.ts rev 25 (rev-26 wave, Session 30). ZERO
 // BEHAVIOR CHANGE at split; method bodies carried VERBATIM from rev 25
 // except ownership re-points: board-local fields keep `this.`; anything
 // owned elsewhere is reached via `app.` / `app.chrome.` (full-app-object
 // plumbing — no accessor machinery). Session-17 dialogs-split precedent.
 //
+// rev 3 (Session 33): COMMENT-ONLY reissue, zero behavior change —
+// Todo-residuals batch close (STATE rev 12 queue item 1):
+// (1) TIMER INTERVAL VERIFIED against orig binary DFM (SMMain.dfm,
+//     decoded Session 33): Timer1.Interval = 250 (ms, little-endian
+//     fa 00 in form stream); the old "orig Timer1 interval unknown"
+//     guess is retired — the 250 chosen blind in rev 1 was EXACTLY
+//     the orig value. Constant comment corrected below.
+// (2) BUILDINGS ENTITY CONSCIOUSLY DROPPED (Lee ruling, S33):
+//     full-source grep finds NO buildings entity in the orig — grid
+//     values are 1=circle, 2=diamond, >2=company terrain (ImageList
+//     art); the drawCellEntity 3-entity set is COMPLETE. The
+//     Session-20 "stacked houses" recollection described the orig
+//     ImageList company-terrain bitmaps, which this port renders as
+//     Lee-ruled canvas cross-tokens (Appendix P, Session 23).
+//     The .res extraction seam below remains the swap point if
+//     authentic terrain artwork is ever wanted.
 // rev 2 (Session 31): cross-token fill re-points to companyDisplayColor()
 // (dialogs-core rev 2) — DEVIATION:[company-color-contrast]: board
 // tokens paint the DISPLAY palette (Lee: yellow #e0e000, green #5eea2f)
