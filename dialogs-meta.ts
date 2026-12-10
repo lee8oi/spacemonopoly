@@ -1,5 +1,5 @@
 // ============================================================================
-// SPACE MONOPOLY PORT — META DIALOGS MODULE (dialogs-meta.ts) — rev 3
+// SPACE MONOPOLY PORT — META DIALOGS MODULE (dialogs-meta.ts) — rev 4
 // Preferences (orig Preferences.cpp), high scores (orig HighScores), final
 // standings (orig OverForm Finish), about, quit confirm. Structural split
 // of dialogs.ts rev 8 (Session 27, spine §15.4): content carried VERBATIM;
@@ -7,6 +7,11 @@
 // substantive reissue (§15.3 piggyback rule). History/rationale:
 // DIALOGS-NOTES.md / RENDERER-NOTES.md; full narrative in RENDERER-ARCHIVE.md.
 //
+// rev 4 (Session 33): ALIGNMENT SURVEY BATCH — (1) standings summary
+// rows → .sm-kv label/value grid (aligned columns, dialogs-core rev
+// 3); (2) About scroll cap PROMOTED from inline style to .sm-aboutbody
+// (parked open item CLOSED; values carried exactly: 240px/overflow-y
+// auto). Zero intended visual change beyond column alignment.
 // Rev 3 (Session 33): About-dialog VERSION LINE per Lee ruling (queue item
 // 3, STATE rev 11): "Port vX.Y.Z" appended as the last line of the
 // scrollable About body. Version source = repo-root VERSION file,
@@ -303,19 +308,20 @@ export function standingsDialog(
     'Below are the game\u2019s final standings\u2026';
   box.appendChild(intro);
 
-  // Orig summary block (OverForm): four label/value lines.
+  // Orig summary block (OverForm): four label/value lines — .sm-kv grid
+  // (rev 4) for aligned columns.
   const summary: Array<[string, string]> = [
     ['Largest company', st.biggestCompany.name],
     ['Size of company', `${st.biggestCompany.size} squares`],
     ['Winning Player', st.winner.name],
     ['Net Wealth of player', formatMoney(st.winner.netWealth)],
   ];
+  const kv = el('div', 'sm-kv');
   for (const [k, v] of summary) {
-    const r = el('div', 'sm-row');
-    r.appendChild(el('span', undefined, `${k}:`));
-    r.appendChild(el('strong', undefined, v));
-    box.appendChild(r);
+    kv.appendChild(el('span', undefined, `${k}:`));
+    kv.appendChild(el('strong', undefined, v));
   }
+  box.appendChild(kv);
 
   const table = el('table');
   const head = el('tr');
@@ -364,12 +370,9 @@ export function aboutDialog(): void {
   const box = el('div');
   box.appendChild(el('h3', undefined, 'Space Monopoly'));
 
-  // Scrollable body: inline style keeps this a single-file reissue (no
-  // chrome/CSS coupling); promote to a chrome class in the CSS survey
-  // batch if Lee prefers a class-based home.
-  const body = el('div');
-  body.style.maxHeight = '240px';
-  body.style.overflowY = 'auto';
+  // Scrollable body — .sm-aboutbody (dialogs-core rev 3; rev 4 promotes
+  // the rev-2 inline style to the named class — same 240px/auto values).
+  const body = el('div', 'sm-aboutbody');
 
   // One-line credit to the original author.
   body.appendChild(el('div', undefined,
