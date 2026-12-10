@@ -14,7 +14,9 @@
 #
 # rev 11 (Session 33 open, PRE-RELEASE BOOKKEEPING): RELEASE REGIME
 # ADOPTED (Lee rulings): versioned releases x.y.z. VERSION file at repo
-# root = single source of release version (starts 1.0.0). deploy.sh
+# root = single source of release version (starts 1.0.0); the file
+# lives ON DEV and is bumped there as part of stable-state work,
+# flowing to main via the merge (Lee ruling, S33). deploy.sh
 # (LOCAL-ONLY, gitignored, supersedes the stray upload.sh, which was
 # deleted) = the release ritual: refuse unless on clean, dev-fully-
 # merged main → build gate (build.sh) → tag v$(VERSION) annotated →
