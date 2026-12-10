@@ -1,11 +1,17 @@
 // ============================================================================
-// SPACE MONOPOLY PORT — DIALOG CORE MODULE (dialogs-core.ts) — rev 7
+// SPACE MONOPOLY PORT — DIALOG CORE MODULE (dialogs-core.ts) — rev 8
 // Structural split of dialogs.ts rev 8 (Session 27): this module holds
 // dialog CSS injection, shared DOM helpers, the modal wrapper + queue,
 // and the generic boxes. History/rationale: ARCHIVE.md (Sections 0–5;
 // former DIALOGS-NOTES §13.2 absorbed) / RENDERER-ARCHIVE.md (renderer
 // deep history). Former notes files dissolved Session 28.
 //
+// rev 8 (Session 34): Lee ruling (option a — BROAD SCOPE): the rev-6
+// stretch+center treatment moves to ALL modal tables (.sm-modal table,
+// width:100% + auto margins + centered cells) — Game Over standings and
+// High Scores tables join the event tables; future dialogs inherit the
+// alignment automatically. Plus .sm-tabs centered (High Scores tab
+// strip matched the left-read tables it sat above).
 // rev 7 (Session 34): roster-redesign CSS — new .sm-rowglyph
 // (compact ↑/↓/− row buttons), .sm-addrowwrap (centered Add), and
 // .sm-modewrap (centered mode block) for the new-game dialog; DEAD
@@ -91,7 +97,13 @@ const DIALOG_CSS = `
 .sm-splitbanner .sm-swatch { width: 18px; height: 18px; }
 /* FIDELITY:[highscores-tabs] (rev 12): tab strip approximating the orig
    3-grid PageControl; new-entry rows tinted (orig used row selection). */
-.sm-tabs { display: flex; gap: 4px; margin: 8px 0; }
+/* Rev 8 (Lee ruling, broad scope): EVERY modal table stretches full
+   width and centers its cells — supersedes the rev-6 sm-events-scoped
+   rule. Any new dialog with a table inherits this automatically. */
+.sm-modal table { width: 100%; margin: 8px auto; }
+.sm-modal td, .sm-modal th { text-align: center; }
+/* Rev 8: High Scores tab strip centered to match. */
+.sm-tabs { display: flex; gap: 4px; margin: 8px 0; justify-content: center; }
 .sm-tabs button { background: #1d1d30; color: #9a9ac0;
   border: 1px solid #3a3a58; border-radius: 4px 4px 0 0; padding: 4px 14px;
   cursor: pointer; }
@@ -134,10 +146,8 @@ tr.sm-newentry { background: #2e2e52; font-weight: 700; }
    center; the Player name column keeps a left read. */
 .sm-modal .sm-actsame button { flex: 1 1 0; min-width: 96px; }
 /* Rev 6 (Lee ruling): event tables stretch to the full dialog width and
-   center every cell. Supersedes rev 4's scoped cell-centering + the
-   left-read Player name column. */
-.sm-modal .sm-events table { width: 100%; margin: 8px auto; }
-.sm-modal .sm-events td, .sm-modal .sm-events th { text-align: center; }
+   center every cell. SUPERSEDED by the rev-8 broad-scope rule above
+   (.sm-modal table) — scoped selectors removed; history here + header. */
 /* Rev 4 (Lee visual pass): founding dialog body — orig centers every
    label (ComForm.cpp Left=180-Width/2); banner flex centers too. */
 .sm-centercol { text-align: center; }
