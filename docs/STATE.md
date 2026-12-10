@@ -1,4 +1,4 @@
-# STATE.md — SPACE MONOPOLY PORT — LIVE STATE (rev 13)
+# STATE.md — SPACE MONOPOLY PORT — LIVE STATE (rev 14)
 # Sole source of live truth. Successor to the five-spine notes regime
 # (dissolved Session 28 — migration CLOSED; see ARCHIVE.md Section 0).
 # Decision rationale & full history: ARCHIVE.md (Sections 0–5, all
@@ -12,6 +12,31 @@
 # FRESH_BOOTSTRAP.md = derived pointer, regenerated each session close,
 # non-authoritative.
 #
+# rev 14 (Session 33): DIALOG ALIGNMENT SURVEY CLOSED (queue item 1) +
+# LEE VISUAL-PASS FOLLOW-UP. PART 1 (approved scope, all-approval via
+# question card): inline trade-dialog styles promoted to named classes
+# (dialogs-core rev 3: .sm-tradebox/.sm-tradeband*/.sm-qty; dialogs-game
+# rev 9 class re-points, zero intended visual change), .sm-kv label/value
+# GRID adopted by trade details + player details (dialogs-game) + final
+# standings (dialogs-meta rev 4), About scroll cap PROMOTED to
+# .sm-aboutbody (parked open item CLOSED). Lee verified: "Trade dialog
+# looks good" + six screenshot findings. PART 2 (follow-up batch,
+# dialogs-core rev 4 / dialogs-events rev 3 / dialogs-game rev 10 /
+# renderer-chrome rev 3): .sm-actions CENTERED on ALL dialogs; event
+# tables (merger/split) cell-centered via .sm-events wrapper (name col
+# stays left); sell/buy rows gain .sm-actsame equal-width buttons;
+# founding dialog body centered via .sm-centercol (matches orig VCL
+# Left=180-Width/2 centering); side-panel current-player box centered;
+# Finish Turn tap area enlarged (padding 10px 0); SEVENTH finding
+# (assistant-discovered, orig-evidenced): double-period defect — orig
+# captions append NO period after company names (ComForm.cpp:41,
+# Merger.cpp:26/29), port templates did; period guards added. FOLLOW-UP
+# BATCH NOT YET LEE-VERIFIED — verification is the FIRST task of the
+# next session per rule 2. PROCESS NOTE: one mishap mid-batch (Python
+# split-loop ate founding's box line; tsc caught TS2304 instantly,
+# restored cleanly — gate did its job); one duplicated-comment artifact
+# found and cleaned. Bundles: 96.9→97.6kb. VERSION 1.0.3. Queue after
+# close: responsive-design survey now item 1; bootstrap regen item 2.
 # rev 13 (Session 33): TODO-RESIDUALS BATCH CLOSED (queue item 1) —
 # all four residuals RESOLVED FROM LOCAL ORIG SOURCES (direct file
 # access made the "Lee-supplied materials" prerequisite obsolete):
@@ -158,13 +183,13 @@
 
 | File | Rev on disk | Notes |
 |---|---|---|
-| dialogs-core.ts | 2 | palette home: COMPANY_DISPLAY_COLORS + companyDisplayColor; `modal` patch FOLDED; header repointed to ARCHIVE.md |
-| dialogs-events.ts | 2 | 4 banner swatch fills on display palette |
-| dialogs-game.ts | 8 | rev 7 = 380px pinned trade-dialog width (Lee-applied); rev 8 = trade-band fill re-point + header lineage/spine repoints |
-| dialogs-meta.ts | 3 | rev 3 = About version line ("Port vX.Y.Z", esbuild --define from VERSION; last line of scrollable body); rev 2 = About EXPANDED (credit + port line + 6 beats, inline 240px scroll); orig AboutForm trivial — content beyond orig card |
+| dialogs-core.ts | 4 | rev 4 = Lee-follow-up CSS (centered actions, event-table centering, .sm-actsame, .sm-centercol); rev 3 = trade-band classes + .sm-kv grid + .sm-aboutbody; palette home + companyDisplayColor; `modal` patch FOLDED |
+| dialogs-events.ts | 3 | rev 3 = founding body centered (.sm-centercol), merger/split boxes .sm-events, orig-evidenced period guards; rev 2 = 4 banner swatches on display palette |
+| dialogs-game.ts | 10 | rev 10 = .sm-actsame equal-width trade buttons; rev 9 = class re-points + .sm-kv grids (trade + details); rev 8 = trade-band fill + 380px width lineage |
+| dialogs-meta.ts | 4 | rev 4 = standings .sm-kv grid + About scroll promoted to .sm-aboutbody; rev 3 = About version line (esbuild --define from VERSION); rev 2 = About EXPANDED (credit + port line + 6 beats); orig AboutForm trivial — content beyond orig card |
 | dialogs.ts | 9 | barrel — wildcard re-exports of the four modules |
 | renderer.ts | 27 | app shell; rev 27 = moneyShow repaint on display palette |
-| renderer-chrome.ts | 2 | build-time swatch fill on display palette |
+| renderer-chrome.ts | 3 | rev 3 = side-panel centering + Finish Turn tap area (CSS only); rev 2 = build-time swatch fill on display palette |
 | renderer-board.ts | 3 | rev 3 = comment-only (Timer1 250ms verified, buildings dropped per Lee ruling); rev 2 = token fill on display palette; '#888' fallback preserved |
 | scaffold.ts | frozen | +2 sanctioned amendments; do not touch; state hues = fidelity record |
 
@@ -273,20 +298,13 @@ outside the regime: README.md, LICENSE (GPL-2.0).
 - **RENDERER-ARCHIVE junction verification (minor)**: single-APPEND-LOG
   confirmation folded into Session-30 paste — Lee confirms when next
   touching that file.
-- **About scroll-styling promotion (parked, minor)**: the About body's
-  inline 240px/overflow could be promoted to a named chrome CSS class
-  during the responsive/alignment CSS survey batch — decide there.
 
 ## QUEUE
 
-1. **Dialog content-alignment survey** (Session 31): Lee-flagged;
-   evidence = trade-dialog ragged rows, band flex, 70px qty fields.
-   Propose a batch. (Direct file access supersedes the old paste
-   requirement.)
-2. **Responsive-design survey** (see Live Directions): scope a batch
-   proposal; natural pairing = queue item 1 (one pass, both audits);
-   may also absorb the About scroll-class promotion decision.
-3. **Bootstrap regeneration** — at each session close, from this file.
+1. **Responsive-design survey** (see Live Directions): scope a batch
+   proposal; may absorb any leftovers from the alignment batch after
+   Lee's verification pass.
+2. **Bootstrap regeneration** — at each session close, from this file.
 
 ## SESSION-OPEN PROTOCOL
 
